@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Voting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        .card {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 35px -5px rgba(0, 0, 0, 0.15), 0 15px 15px -5px rgba(0, 0, 0, 0.05);
+        }
+        .party-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .party-card:hover {
+            transform: scale(1.05);
+        }
+        .party-card.selected {
+            border: 3px solid #10b981;
+            background-color: #f0fdf4;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(67, 56, 202, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(67, 56, 202, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(67, 56, 202, 0); }
+        }
+        .success-animation {
+            animation: successPulse 0.5s ease-in-out;
+        }
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .cursor-pulse {
+            animation: cursorPulse 1.5s infinite;
+        }
+        @keyframes cursorPulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        .submit-btn {
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        .vote-counter {
+            animation: counterPulse 0.5s ease-in-out;
+        }
+        @keyframes counterPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-lg border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-primary p-3 rounded-xl">
+                            <i class="fas fa-vote-yea text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900">Online Voting System</h1>
+                            <p class="text-gray-600">Secure and Transparent Elections</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <nav class="hidden md:flex space-x-1">
+                            <a href="#" id="home-btn" class="px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors flex items-center">
+                                <i class="fas fa-home mr-2"></i> Home
+                            </a>
+                            <a href="#" id="live-count-btn" class="px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors flex items-center">
+                                <i class="fas fa-chart-line mr-2"></i> Live Count
+                            </a>
+                            <a href="#" id="contact-btn" class="px-4 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors flex items-center">
+                                <i class="fas fa-envelope mr-2"></i> Contact
+                            </a>
+                        </nav>
+                        <span class="bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-medium flex items-center">
+                            <i class="fas fa-circle text-green-500 mr-2"></i>
+                            Live Voting Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 py-12">
+            <!-- Home Page Content -->
+            <div id="home-content" class="fade-in">
+                <!-- Voter Registration Form -->
+                <div id="voter-form" class="card bg-white rounded-2xl p-8 max-w-2xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="mx-auto bg-primary/10 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                            <i class="fas fa-user text-primary text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Voter Registration</h2>
+                        <p class="text-gray-600">Please enter your details to proceed</p>
+                    </div>
+
+                    <form id="registration-form" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-id-card text-gray-500 mr-2"></i> Aadhar Card Number
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-fingerprint text-gray-400"></i>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    id="aadhar-input"
+                                    placeholder="Enter 12-digit Aadhar number"
+                                    class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user text-gray-500 mr-2"></i> Full Name
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-signature text-gray-400"></i>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    id="name-input"
+                                    placeholder="Enter your full name"
+                                    class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-calendar-alt text-gray-500 mr-2"></i> Age
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-birthday-cake text-gray-400"></i>
+                                </div>
+                                <input 
+                                    type="number" 
+                                    id="age-input"
+                                    placeholder="Enter your age"
+                                    min="18"
+                                    max="120"
+                                    class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <button 
+                            type="submit"
+                            class="w-full bg-gradient-to-r from-primary to-secondary text-white py-3 px-4 rounded-lg font-medium hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg relative overflow-hidden"
+                        >
+                            <span class="relative z-10">Proceed to Voting</span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-primary to-secondary opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Live Count Button -->
+                <div class="mt-8 text-center">
+                    <button id="live-count-btn-home" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-300 shadow-lg flex items-center space-x-2 mx-auto">
+                        <i class="fas fa-chart-line"></i>
+                        <span>View Live Election Results</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Count Page -->
+            <div id="live-count-content" class="hidden fade-in">
+                <div class="card bg-white rounded-2xl p-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="mx-auto bg-green-100 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                            <i class="fas fa-chart-line text-green-600 text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Live Election Results</h2>
+                        <p class="text-gray-600">Real-time vote counting and results</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Party Result Cards -->
+                        <div class="card bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-blue-900">BJP</h3>
+                                    <p class="text-3xl font-bold text-blue-700 vote-counter" id="bjp-count">0</p>
+                                </div>
+                                <div class="bg-blue-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-blue-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" id="bjp-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-gradient-to-br from-red-50 to-red-100 p-6 rounded-xl border border-red-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-red-900">Congress</h3>
+                                    <p class="text-3xl font-bold text-red-700 vote-counter" id="congress-count">0</p>
+                                </div>
+                                <div class="bg-red-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-red-200 rounded-full h-2">
+                                    <div class="bg-red-500 h-2 rounded-full" id="congress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-green-900">AAP</h3>
+                                    <p class="text-3xl font-bold text-green-700 vote-counter" id="aap-count">0</p>
+                                </div>
+                                <div class="bg-green-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-green-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" id="aap-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Additional Parties -->
+                        <div class="card bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl border border-yellow-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-yellow-900">TMC</h3>
+                                    <p class="text-3xl font-bold text-yellow-700 vote-counter" id="tmc-count">0</p>
+                                </div>
+                                <div class="bg-yellow-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-yellow-200 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" id="tmc-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-purple-900">NDA</h3>
+                                    <p class="text-3xl font-bold text-purple-700 vote-counter" id="nda-count">0</p>
+                                </div>
+                                <div class="bg-purple-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-purple-200 rounded-full h-2">
+                                    <div class="bg-purple-500 h-2 rounded-full" id="nda-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-gradient-to-br from-pink-50 to-pink-100 p-6 rounded-xl border border-pink-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-pink-900">CPM(I)</h3>
+                                    <p class="text-3xl font-bold text-pink-700 vote-counter" id="cpm-count">0</p>
+                                </div>
+                                <div class="bg-pink-500 text-white p-3 rounded-full">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-pink-200 rounded-full h-2">
+                                    <div class="bg-pink-500 h-2 rounded-full" id="cpm-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button id="back-to-home" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors flex items-center space-x-2 mx-auto">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back to Home</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Page -->
+            <div id="contact-content" class="hidden fade-in">
+                <div class="card bg-white rounded-2xl p-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="mx-auto bg-blue-100 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                            <i class="fas fa-envelope text-blue-600 text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Contact Information</h2>
+                        <p class="text-gray-600">Get in touch with the election officials. If you see any coruption please inform us.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Contact Information -->
+                        <div class="space-y-6">
+                            <div class="card bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
+                                <h3 class="text-xl font-bold text-blue-900 mb-4">Election Administrator</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-start">
+                                        <i class="fas fa-user-circle text-blue-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">Mr.Sudipta Maity</p>
+                                            <p class="text-sm text-gray-600">Chief Election Officer</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-envelope text-blue-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm text-gray-700">sudipta.maity@elections.gov.in</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-phone text-blue-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm text-gray-700">+91 98765 43210</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-map-marker-alt text-blue-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm text-gray-700">Election Commission Building</p>
+                                            <p class="text-sm text-gray-700">New Delhi, India 110001</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200">
+                                <h3 class="text-xl font-bold text-green-900 mb-4">Technical Support</h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-start">
+                                        <i class="fas fa-user-circle text-green-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">Saheb Maity</p>
+                                            <p class="text-sm text-gray-600">IT Director</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-envelope text-green-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm text-gray-700">saheb.maity@techsupport.gov.in</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <i class="fas fa-phone text-green-600 mt-1 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm text-gray-700">+91 98765 43211</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Form -->
+                        <div class="card bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200">
+                            <h3 class="text-xl font-bold text-purple-900 mb-4">Send us a Message</h3>
+                            <form class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input type="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                    <textarea rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors">
+                                    Send Message
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button id="back-to-home-contact" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors flex items-center space-x-2 mx-auto">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back to Home</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Party Selection Modal -->
+            <div id="party-selection" class="hidden card bg-white rounded-2xl p-8 max-w-4xl mx-auto fade-in">
+                <div class="text-center mb-8">
+                    <div class="mx-auto bg-success/10 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                        <i class="fas fa-vote-yea text-success text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Select Political Party</h2>
+                    <p class="text-gray-600">Choose the party you want to vote for</p>
+                    
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <p class="text-sm text-blue-800">
+                            <i class="fas fa-user-check mr-2"></i>
+                            <span id="voter-info">Voter: </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                    <!-- Party Cards will be generated here -->
+                </div>
+
+                <div class="flex justify-center space-x-4">
+                    <button 
+                        id="cancel-btn"
+                        class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors flex items-center space-x-2"
+                    >
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </button>
+                    <button 
+                        id="submit-vote-btn"
+                        disabled
+                        class="submit-btn px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 shadow-lg flex items-center space-x-2"
+                    >
+                        <i class="fas fa-check"></i>
+                        <span>Submit Vote</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div id="success-message" class="hidden card bg-green-50 border border-green-200 rounded-2xl p-8 max-w-md mx-auto text-center fade-in">
+                <div class="mx-auto bg-green-100 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                    <i class="fas fa-check-circle text-green-600 text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-green-800 mb-2">Vote Submitted Successfully!</h2>
+                <p class="text-green-700 mb-4">
+                    Thank you for participating in the democratic process.
+                </p>
+                <p class="text-sm text-green-600">
+                    Your vote has been recorded securely.
+                </p>
+            </div>
+
+            <!-- Age Restriction Message -->
+            <div id="age-restriction" class="hidden card bg-red-50 border border-red-200 rounded-2xl p-8 max-w-md mx-auto text-center fade-in">
+                <div class="mx-auto bg-red-100 p-4 rounded-2xl w-20 h-20 flex items-center justify-center mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-red-800 mb-2">Age Restriction</h2>
+                <p class="text-red-700 mb-4">
+                    Sorry, you must be at least 18 years old to participate in voting.
+                </p>
+                <p class="text-sm text-red-600">
+                    Please return when you meet the age requirement.
+                </p>
+            </div>
+
+            <!-- Voting History -->
+            <div id="voting-history" class="mt-12 card bg-white rounded-2xl p-8 max-w-4xl mx-auto hidden">
+                <h3 class="text-xl font-bold text-gray-900 mb-6">Recent Votes</h3>
+                <div id="history-list" class="space-y-4 max-h-96 overflow-y-auto">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-50 border-t border-gray-200 mt-16">
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <div class="text-center">
+                    <p class="text-gray-600">
+                        © 2025 Online Voting System. All rights reserved with Saheb.NET.
+                    </p>
+                    <p class="text-sm text-gray-500 mt-2">
+                        Secure and transparent electoral process
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Political parties data
+        const politicalParties = [
+            'TMC', 'BJP', 'NDA', 'CPM(I)', 'Congress', 'AAP', 'SP', 'BSP', 'Trinamool Congress',
+            'Shiv Sena', 'JD(U)', 'AITC', 'RJD', 'Lok Janshakti Party', 'Bahujan Samaj Party'
+        ];
+
+        // DOM Elements
+        const voterForm = document.getElementById('voter-form');
+        const partySelection = document.getElementById('party-selection');
+        const successMessage = document.getElementById('success-message');
+        const ageRestriction = document.getElementById('age-restriction');
+        const votingHistory = document.getElementById('voting-history');
+        const registrationForm = document.getElementById('registration-form');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const submitVoteBtn = document.getElementById('submit-vote-btn');
+        const aadharInput = document.getElementById('aadhar-input');
+        const nameInput = document.getElementById('name-input');
+        const ageInput = document.getElementById('age-input');
+        const voterInfo = document.getElementById('voter-info');
+        const historyList = document.getElementById('history-list');
+        const homeContent = document.getElementById('home-content');
+        const liveCountContent = document.getElementById('live-count-content');
+        const contactContent = document.getElementById('contact-content');
+        const homeBtn = document.getElementById('home-btn');
+        const liveCountBtn = document.getElementById('live-count-btn');
+        const contactBtn = document.getElementById('contact-btn');
+        const liveCountBtnHome = document.getElementById('live-count-btn-home');
+        const backToHome = document.getElementById('back-to-home');
+        const backToHomeContact = document.getElementById('back-to-home-contact');
+
+        // State variables
+        let selectedParty = '';
+        let voterDetails = {};
+        let votingHistoryData = [];
+        
+        // Live vote counters
+        let voteCounts = {
+            'BJP': 0,
+            'Congress': 0,
+            'AAP': 0,
+            'TMC': 0,
+            'NDA': 0,
+            'CPM(I)': 0
+        };
+
+        // Initialize the app
+        function init() {
+            setupEventListeners();
+            renderPartyCards();
+            renderVotingHistory();
+            // Initially show home content
+            homeContent.classList.remove('hidden');
+            liveCountContent.classList.add('hidden');
+            contactContent.classList.add('hidden');
+            
+            // Start live updates
+            startLiveUpdates();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            registrationForm.addEventListener('submit', handleRegistration);
+            cancelBtn.addEventListener('click', resetForm);
+            submitVoteBtn.addEventListener('click', submitVote);
+            homeBtn.addEventListener('click', showHome);
+            liveCountBtn.addEventListener('click', showLiveCount);
+            contactBtn.addEventListener('click', showContact);
+            liveCountBtnHome.addEventListener('click', showLiveCount);
+            backToHome.addEventListener('click', showHome);
+            backToHomeContact.addEventListener('click', showHome);
+        }
+
+        // Handle voter registration
+        function handleRegistration(e) {
+            e.preventDefault();
+            
+            const aadhar = aadharInput.value.trim();
+            const name = nameInput.value.trim();
+            const age = parseInt(ageInput.value);
+
+            // Basic validation
+            if (!aadhar || !name || isNaN(age)) {
+                alert('Please fill all fields correctly!');
+                return;
+            }
+
+            // Validate Aadhar format (12 digits)
+            if (!/^\d{12}$/.test(aadhar)) {
+                alert('Please enter a valid 12-digit Aadhar number!');
+                return;
+            }
+
+            // Check age restriction
+            if (age < 18) {
+                voterForm.classList.add('hidden');
+                ageRestriction.classList.remove('hidden');
+                return;
+            }
+
+            // Store voter details
+            voterDetails = { aadhar, name, age };
+            voterInfo.textContent = `Voter: ${name} | Aadhar: ${aadhar} | Age: ${age}`;
+
+            // Show party selection
+            voterForm.classList.add('hidden');
+            partySelection.classList.remove('hidden');
+        }
+
+        // Render party cards
+        function renderPartyCards() {
+            const container = partySelection.querySelector('.grid');
+            container.innerHTML = '';
+
+            politicalParties.forEach((party, index) => {
+                const card = document.createElement('div');
+                card.className = 'party-card card p-4 rounded-lg border-2 text-center';
+                card.innerHTML = `
+                    <div class="font-semibold text-lg">${party}</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    // Remove selected class from all cards
+                    document.querySelectorAll('.party-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked card
+                    card.classList.add('selected');
+                    selectedParty = party;
+                    submitVoteBtn.disabled = false;
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Submit vote
+        function submitVote() {
+            if (!selectedParty) {
+                alert('Please select a political party!');
+                return;
+            }
+
+            // Create vote object
+            const vote = {
+                ...voterDetails,
+                party: selectedParty,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Add to history
+            votingHistoryData.unshift(vote);
+            
+            // Keep only last 20 votes
+            if (votingHistoryData.length > 20) {
+                votingHistoryData = votingHistoryData.slice(0, 20);
+            }
+
+            // Update vote counts
+            if (voteCounts.hasOwnProperty(selectedParty)) {
+                voteCounts[selectedParty]++;
+                updateLiveResults();
+            }
+
+            // Show success message with animation
+            partySelection.classList.add('hidden');
+            successMessage.classList.remove('hidden');
+            successMessage.classList.add('success-animation');
+
+            // Reset form after delay
+            setTimeout(() => {
+                resetForm();
+                successMessage.classList.add('hidden');
+                voterForm.classList.remove('hidden');
+                renderVotingHistory();
+            }, 3000);
+        }
+
+        // Reset form
+        function resetForm() {
+            // Reset form fields
+            registrationForm.reset();
+            selectedParty = '';
+            voterDetails = {};
+            
+            // Reset party selection
+            document.querySelectorAll('.party-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Disable submit button
+            submitVoteBtn.disabled = true;
+            
+            // Hide all screens
+            voterForm.classList.remove('hidden');
+            partySelection.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            ageRestriction.classList.add('hidden');
+        }
+
+        // Show home content
+        function showHome() {
+            homeContent.classList.remove('hidden');
+            liveCountContent.classList.add('hidden');
+            contactContent.classList.add('hidden');
+        }
+
+        // Show live count content
+        function showLiveCount() {
+            homeContent.classList.add('hidden');
+            liveCountContent.classList.remove('hidden');
+            contactContent.classList.add('hidden');
+        }
+
+        // Show contact content
+        function showContact() {
+            homeContent.classList.add('hidden');
+            liveCountContent.classList.add('hidden');
+            contactContent.classList.remove('hidden');
+        }
+
+        // Render voting history
+        function renderVotingHistory() {
+            if (votingHistoryData.length === 0) {
+                votingHistory.classList.add('hidden');
+                return;
+            }
+
+            votingHistory.classList.remove('hidden');
+            historyList.innerHTML = '';
+
+            votingHistoryData.forEach((vote, index) => {
+                const item = document.createElement('div');
+                item.className = 'border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow';
+                item.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">${vote.name}</h4>
+                            <p class="text-sm text-gray-600">
+                                Aadhar: ${vote.aadhar} | Age: ${vote.age}
+                            </p>
+                            <p class="text-sm text-success font-medium mt-1">
+                                Voted for: ${vote.party}
+                            </p>
+                        </div>
+                        <span class="text-xs text-gray-500">${vote.timestamp}</span>
+                    </div>
+                `;
+                historyList.appendChild(item);
+            });
+        }
+
+        // Update live results display
+        function updateLiveResults() {
+            // Calculate total votes for percentage calculation
+            const totalVotes = Object.values(voteCounts).reduce((sum, count) => sum + count, 0);
+            
+            // Update each party's display
+            Object.keys(voteCounts).forEach(party => {
+                const countElement = document.getElementById(`${party.toLowerCase()}-count`);
+                const barElement = document.getElementById(`${party.toLowerCase()}-bar`);
+                
+                if (countElement && barElement) {
+                    // Update vote count with animation
+                    countElement.textContent = voteCounts[party];
+                    countElement.classList.add('vote-counter');
+                    setTimeout(() => {
+                        countElement.classList.remove('vote-counter');
+                    }, 500);
+                    
+                    // Update progress bar width
+                    const percentage = totalVotes > 0 ? (voteCounts[party] / totalVotes) * 100 : 0;
+                    barElement.style.width = `${percentage}%`;
+                }
+            });
+        }
+
+        // Simulate live updates for demo purposes
+        function startLiveUpdates() {
+            // Initialize with some random votes for demo
+            voteCounts = {
+                'BJP': Math.floor(Math.random() * 100) + 50,
+                'Congress': Math.floor(Math.random() * 100) + 50,
+                'AAP': Math.floor(Math.random() * 100) + 50,
+                'TMC': Math.floor(Math.random() * 100) + 50,
+                'NDA': Math.floor(Math.random() * 100) + 50,
+                'CPM(I)': Math.floor(Math.random() * 100) + 50
+            };
+            
+            updateLiveResults();
+            
+            // Simulate new votes every 5 seconds for demo
+            setInterval(() => {
+                // Randomly select a party to add a vote
+                const parties = Object.keys(voteCounts);
+                const randomParty = parties[Math.floor(Math.random() * parties.length)];
+                voteCounts[randomParty]++;
+                updateLiveResults();
+            }, 5000);
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
